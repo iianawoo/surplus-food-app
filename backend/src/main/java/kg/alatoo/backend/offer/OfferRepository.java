@@ -22,4 +22,8 @@ public interface OfferRepository extends JpaRepository<Offer, Long> {
     @Modifying
     @Query("update Offer o set o.quantityLeft = o.quantityLeft - 1 where o.id = :id and o.quantityLeft > 0")
     int decrementIfAvailable(@Param("id") Long id);
+
+    @Query("select o from Offer o join fetch o.store " +
+            "where o.status = :status and o.quantityLeft > 0 and o.pickupEnd > :now")
+    List<Offer> findAvailable(@Param("status") OfferStatus status, @Param("now") java.time.Instant now);
 }
