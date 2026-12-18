@@ -12,4 +12,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     Optional<Reservation> findByQrToken(String qrToken);
 
     long countByOfferIdAndStatus(Long offerId, ReservationStatus status);
+
+    List<Reservation> findByStatusAndOffer_PickupEndBefore(ReservationStatus status, java.time.Instant time);
 }
