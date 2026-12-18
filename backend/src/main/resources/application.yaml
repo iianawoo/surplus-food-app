@@ -19,3 +19,5 @@ app:
   jwt:
     secret: ${JWT_SECRET:dev-secret-key-change-me-0123456789abcdef}
     expiration-minutes: 1440
+  reservation:
+    strategy: pessimistic
