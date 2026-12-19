@@ -1,13 +1,16 @@
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { errorMessage } from '@/api/client';
 import { Role, useAuth } from '@/auth/AuthContext';
-import { Button, colors, ErrorText, Input } from '@/components/ui';
+import { Button, ErrorText, Icon, IconName, Input, Txt } from '@/components/ui';
+import { useT } from '@/i18n';
+import { colors, fonts, radius, shadow } from '@/theme';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
+  const { t } = useT();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -16,70 +19,65 @@ export default function RegisterScreen() {
   const [loading, setLoading] = useState(false);
 
   async function onSubmit() {
-    if (!name || !email || password.length < 6) {
-      setError('Fill all fields, password at least 6 characters');
-      return;
-    }
+    if (!name || !email || password.length < 6) return setError(t.fillAll);
     setError(null);
     setLoading(true);
     try {
       await register(name.trim(), email.trim(), password, role);
       router.replace('/');
     } catch (e) {
-      setError(errorMessage(e));
+      setError(errorMessage(e, t));
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Create account</Text>
+        <Txt v="hero">{t.signup}</Txt>
 
-        <Text style={styles.label}>I want to</Text>
+        <Txt v="bodyBold" color={colors.muted}>{t.iWantTo}</Txt>
         <View style={styles.roles}>
-          <RoleOption title="Buy food" emoji="🛍️" active={role === 'BUYER'} onPress={() => setRole('BUYER')} />
-          <RoleOption title="Sell surplus" emoji="🏪" active={role === 'SELLER'} onPress={() => setRole('SELLER')} />
+          <RoleOption title={t.buyFood} icon="shopping-outline" active={role === 'BUYER'} onPress={() => setRole('BUYER')} />
+          <RoleOption title={t.sellSurplus} icon="storefront-outline" active={role === 'SELLER'} onPress={() => setRole('SELLER')} />
         </View>
 
-        <View style={styles.form}>
-          <Input placeholder={role === 'SELLER' ? 'Your name or business' : 'Your name'}
-                 value={name} onChangeText={setName} />
-          <Input placeholder="Email" autoCapitalize="none" keyboardType="email-address"
-                 value={email} onChangeText={setEmail} />
-          <Input placeholder="Password (min 6)" secureTextEntry value={password} onChangeText={setPassword} />
-          <ErrorText text={error} />
-          <Button title="Sign up" onPress={onSubmit} loading={loading} />
-        </View>
-
-        <Link href="/login" style={styles.link}>Already have an account? Log in</Link>
+        <Input icon="account-outline" placeholder={role === 'SELLER' ? t.businessName : t.name}
+               value={name} onChangeText={setName} />
+        <Input icon="email-outline" placeholder={t.email} autoCapitalize="none" keyboardType="email-address"
+               value={email} onChangeText={setEmail} />
+        <Input icon="lock-outline" placeholder={t.password} secureTextEntry value={password} onChangeText={setPassword} />
+        <ErrorText text={error} />
+        <Button title={t.signup} onPress={onSubmit} loading={loading} />
+        <Link href="/login" style={styles.link}>{t.haveAccount}</Link>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function RoleOption(props: { title: string; emoji: string; active: boolean; onPress: () => void }) {
+function RoleOption(props: { title: string; icon: IconName; active: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={props.onPress} style={[styles.role, props.active && styles.roleActive]}>
-      <Text style={{ fontSize: 28 }}>{props.emoji}</Text>
-      <Text style={[styles.roleText, props.active && { color: colors.primary }]}>{props.title}</Text>
+      <View style={[styles.roleIcon, props.active && { backgroundColor: colors.primary }]}>
+        <Icon name={props.icon} size={28} color={props.active ? colors.white : colors.primary} />
+      </View>
+      <Txt v="bodyBold">{props.title}</Txt>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  container: { padding: 24, paddingTop: 48 },
-  title: { fontSize: 28, fontWeight: '700', color: colors.text, marginBottom: 24 },
-  label: { fontSize: 15, color: colors.muted, marginBottom: 8 },
-  roles: { flexDirection: 'row', gap: 12, marginBottom: 24 },
+  container: { padding: 24, paddingTop: 32, gap: 14 },
+  roles: { flexDirection: 'row', gap: 12, marginBottom: 8 },
   role: {
-    flex: 1, alignItems: 'center', paddingVertical: 16, borderRadius: 14,
-    borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white, gap: 6,
+    flex: 1, alignItems: 'center', paddingVertical: 18, borderRadius: radius.lg, gap: 10,
+    borderWidth: 2, borderColor: colors.border, backgroundColor: colors.white,
   },
-  roleActive: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
-  roleText: { fontSize: 15, fontWeight: '600', color: colors.text },
-  form: { gap: 12 },
-  link: { marginTop: 24, textAlign: 'center', color: colors.primary, fontSize: 15 },
+  roleActive: { borderColor: colors.primary, ...shadow },
+  roleIcon: {
+    width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primarySoft,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  link: { textAlign: 'center', color: colors.primary, fontFamily: fonts.bold, fontSize: 15, marginTop: 6 },
 });

@@ -1,62 +1,63 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { errorMessage } from '@/api/client';
 import { useAuth } from '@/auth/AuthContext';
-import { Button, colors, ErrorText, Input } from '@/components/ui';
+import { Logo } from '@/components/Logo';
+import { Button, ErrorText, Input, Txt } from '@/components/ui';
+import { useT } from '@/i18n';
+import { colors, fonts, gradients, radius } from '@/theme';
 
 export default function LoginScreen() {
   const { login } = useAuth();
+  const { t } = useT();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function onSubmit() {
-    if (!email || !password) {
-      setError('Enter email and password');
-      return;
-    }
+    if (!email || !password) return setError(t.enterEmailPassword);
     setError(null);
     setLoading(true);
     try {
       await login(email.trim(), password);
       router.replace('/');
     } catch (e) {
-      setError(errorMessage(e));
+      setError(errorMessage(e, t));
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
-        <Text style={styles.logo}>🥖</Text>
-        <Text style={styles.title}>Save good food</Text>
-        <Text style={styles.subtitle}>End-of-day boxes from Bishkek bakeries and cafes</Text>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <LinearGradient colors={gradients.sunsetSoft} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+        <SafeAreaView edges={['top']} style={{ alignItems: 'center', gap: 12 }}>
+          <Logo size={150} />
+          <Txt v="bodyBold" color={colors.brandBrown} style={{ textAlign: 'center', paddingHorizontal: 32 }}>{t.tagline}</Txt>
+        </SafeAreaView>
+      </LinearGradient>
 
-        <View style={styles.form}>
-          <Input placeholder="Email" autoCapitalize="none" keyboardType="email-address"
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={styles.sheet} keyboardShouldPersistTaps="handled">
+          <Txt v="h1">{t.welcomeBack}</Txt>
+          <Input icon="email-outline" placeholder={t.email} autoCapitalize="none" keyboardType="email-address"
                  value={email} onChangeText={setEmail} />
-          <Input placeholder="Password" secureTextEntry value={password} onChangeText={setPassword} />
+          <Input icon="lock-outline" placeholder={t.password} secureTextEntry value={password} onChangeText={setPassword} />
           <ErrorText text={error} />
-          <Button title="Log in" onPress={onSubmit} loading={loading} />
-        </View>
-
-        <Link href="/register" style={styles.link}>No account? Sign up</Link>
+          <Button title={t.login} onPress={onSubmit} loading={loading} />
+          <Link href="/register" style={styles.link}>{t.noAccount}</Link>
+        </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  container: { flex: 1, justifyContent: 'center', padding: 24 },
-  logo: { fontSize: 56, textAlign: 'center' },
-  title: { fontSize: 28, fontWeight: '700', textAlign: 'center', color: colors.text, marginTop: 8 },
-  subtitle: { fontSize: 15, textAlign: 'center', color: colors.muted, marginTop: 6, marginBottom: 32 },
-  form: { gap: 12 },
-  link: { marginTop: 24, textAlign: 'center', color: colors.primary, fontSize: 15 },
+  hero: { paddingBottom: 56, paddingTop: 24, borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl },
+  sheet: { padding: 24, gap: 14 },
+  link: { textAlign: 'center', color: colors.primary, fontFamily: fonts.bold, fontSize: 15, marginTop: 6 },
 });

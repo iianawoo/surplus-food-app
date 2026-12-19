@@ -1,18 +1,19 @@
 import { Redirect } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/auth/AuthContext';
-import { colors } from '@/components/ui';
+import { storage } from '@/auth/storage';
+import { Loading } from '@/components/ui';
 
 export default function Index() {
   const { user, loading } = useAuth();
+  const [onboarded, setOnboarded] = useState<boolean | null>(null);
 
-  if (loading) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center' }}>
-        <ActivityIndicator color={colors.primary} />
-      </View>
-    );
-  }
+  useEffect(() => {
+    storage.get('onboarded').then((v) => setOnboarded(v === '1'));
+  }, []);
+
+  if (loading || onboarded === null) return <Loading />;
+  if (!onboarded) return <Redirect href="/welcome" />;
   if (!user) return <Redirect href="/login" />;
   return <Redirect href={user.role === 'SELLER' ? '/boxes' : '/offers'} />;
 }
