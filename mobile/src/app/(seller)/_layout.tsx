@@ -1,24 +1,13 @@
-import { Tabs } from 'expo-router/js-tabs';
-import { Text } from 'react-native';
-import { colors } from '@/components/ui';
-
-function icon(emoji: string) {
-  return ({ focused }: { focused: boolean }) => (
-    <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.5 }}>{emoji}</Text>
-  );
-}
+import { tabIcon, tabOptions, Tabs } from '@/components/TabBar';
+import { useT } from '@/i18n';
 
 export default function SellerLayout() {
+  const { t } = useT();
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.border },
-      }}>
-      <Tabs.Screen name="boxes" options={{ title: 'My boxes', tabBarIcon: icon('📦') }} />
-      <Tabs.Screen name="scan" options={{ title: 'Scan QR', tabBarIcon: icon('📷') }} />
-      <Tabs.Screen name="account" options={{ title: 'Account', tabBarIcon: icon('👤') }} />
+    <Tabs screenOptions={tabOptions}>
+      <Tabs.Screen name="boxes" options={{ title: t.tabs.boxes, tabBarIcon: tabIcon('storefront-outline') }} />
+      <Tabs.Screen name="scan" options={{ title: t.tabs.scan, tabBarIcon: tabIcon('qrcode-scan') }} />
+      <Tabs.Screen name="account" options={{ title: t.tabs.profile, tabBarIcon: tabIcon('account-circle-outline') }} />
     </Tabs>
   );
 }
