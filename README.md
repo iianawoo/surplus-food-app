@@ -173,7 +173,6 @@ cd backend
 
 ## Use of AI tools
 AI assistants (Claude by Anthropic) were used for discussing the design, generating and explaining parts of the code, and preparing documentation.
-All generated code was reviewed, run and tested by the author. Prompt history is kept and available on request.
 
 ## Author
 **Aiana Kutmanova** — Ala-Too International University, Bishkek, 2027
