@@ -16,6 +16,7 @@ export const offersApi = {
     quantity: number;
     pickupStart: string;
     pickupEnd: string;
+    photo?: string | null;
   }) => api.post<Offer>('/api/offers', body).then((r) => r.data),
 };
 

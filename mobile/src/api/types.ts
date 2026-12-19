@@ -17,6 +17,7 @@ export type Offer = {
   pickupStart: string;
   pickupEnd: string;
   status: 'ACTIVE' | 'SOLD_OUT' | 'CANCELLED' | 'FINISHED';
+  photoUrl: string | null;
 };
 
 export type ReservationStatus = 'PENDING_PAYMENT' | 'RESERVED' | 'PICKED_UP' | 'CANCELLED' | 'NO_SHOW' | 'EXPIRED';
@@ -31,6 +32,8 @@ export type Reservation = {
   storeName: string;
   address: string;
   price: number;
+  minValue: number;
+  category: Category;
   pickupStart: string;
   pickupEnd: string;
   createdAt: string;

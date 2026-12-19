@@ -19,11 +19,15 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-export function errorMessage(e: unknown): string {
+export function errorMessage(e: unknown, fallback = { noConnection: 'No connection to server', somethingWrong: 'Something went wrong' }): string {
   if (axios.isAxiosError(e)) {
-    if (!e.response) return 'No connection to server';
+    if (!e.response) return fallback.noConnection;
     const data = e.response.data as { message?: string } | undefined;
     return data?.message ?? `Error ${e.response.status}`;
   }
-  return 'Something went wrong';
+  return fallback.somethingWrong;
+}
+
+export function photoUrl(path: string | null) {
+  return path ? `${API_URL}${path}` : null;
 }
