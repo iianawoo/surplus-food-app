@@ -27,4 +27,17 @@ public class OfferController {
                                       @RequestParam(defaultValue = "5") double radiusKm) {
         return offerService.nearby(lat, lng, radiusKm);
     }
+
+    @GetMapping("/my")
+    @PreAuthorize("hasRole('SELLER')")
+    public List<OfferResponse> my(@AuthenticationPrincipal AuthUser user) {
+        return offerService.myOffers(user.id());
+    }
+
+    @GetMapping("/{id}")
+    public OfferResponse one(@PathVariable Long id,
+                             @RequestParam(required = false) Double lat,
+                             @RequestParam(required = false) Double lng) {
+        return offerService.getOne(id, lat, lng);
+    }
 }

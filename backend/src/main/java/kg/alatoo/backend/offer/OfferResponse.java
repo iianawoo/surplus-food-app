@@ -8,7 +8,8 @@ public record OfferResponse(
         Double latitude, Double longitude, Double distanceKm,
         OfferCategory category, String description,
         BigDecimal minValue, BigDecimal price,
-        Integer quantityLeft, Instant pickupStart, Instant pickupEnd
+        Integer quantityTotal, Integer quantityLeft,
+        Instant pickupStart, Instant pickupEnd, OfferStatus status
 ) {
 
     public static OfferResponse from(Offer o, Double distanceKm) {
@@ -16,6 +17,8 @@ public record OfferResponse(
         return new OfferResponse(o.getId(), s.getId(), s.getName(), s.getAddress(),
                 s.getLatitude(), s.getLongitude(), distanceKm,
                 o.getCategory(), o.getDescription(), o.getMinValue(), o.getPrice(),
-                o.getQuantityLeft(), o.getPickupStart(), o.getPickupEnd());
+                o.getQuantityTotal(), o.getQuantityLeft(),
+                o.getPickupStart(), o.getPickupEnd(), o.getStatus());
     }
 }
+

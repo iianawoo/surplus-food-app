@@ -59,6 +59,22 @@ public class OfferService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public OfferResponse getOne(Long id, Double lat, Double lng) {
+        Offer o = offerRepository.findWithStore(id)
+                .orElseThrow(() -> new NotFoundException("Offer not found"));
+        Double distance = (lat == null || lng == null) ? null
+                : distanceKm(lat, lng, o.getStore().getLatitude(), o.getStore().getLongitude());
+        return OfferResponse.from(o, distance);
+    }
+
+    @Transactional(readOnly = true)
+    public List<OfferResponse> myOffers(Long sellerId) {
+        return offerRepository.findByOwner(sellerId).stream()
+                .map(o -> OfferResponse.from(o, null))
+                .toList();
+    }
+
     // haversine formula
     static double distanceKm(double lat1, double lon1, double lat2, double lon2) {
         double dLat = Math.toRadians(lat2 - lat1);
