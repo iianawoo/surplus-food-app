@@ -71,6 +71,8 @@ export const ru = {
   showToSeller: 'Покажите этот код продавцу',
   payAtPickup: 'оплата при получении',
   paidOnline: 'оплачено онлайн',
+  paid: 'оплачено',
+  refunded: 'деньги возвращены',
   status: {
     PENDING_PAYMENT: 'Ждёт оплаты', RESERVED: 'Активен', PICKED_UP: 'Получен',
     CANCELLED: 'Отменён', NO_SHOW: 'Не забран', EXPIRED: 'Истёк',

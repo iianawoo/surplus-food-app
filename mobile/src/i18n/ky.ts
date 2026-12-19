@@ -74,6 +74,8 @@ export const ky: Dict = {
   showToSeller: 'Бул кодду сатуучуга көрсөтүңүз',
   payAtPickup: 'алганда төлөө',
   paidOnline: 'онлайн төлөндү',
+  paid: 'төлөндү',
+  refunded: 'акча кайтарылды',
   status: {
     PENDING_PAYMENT: 'Төлөм күтүлүүдө', RESERVED: 'Активдүү', PICKED_UP: 'Алынды',
     CANCELLED: 'Жокко чыгарылды', NO_SHOW: 'Алынган жок', EXPIRED: 'Мөөнөтү өттү',

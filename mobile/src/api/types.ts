@@ -22,12 +22,14 @@ export type Offer = {
 
 export type ReservationStatus = 'PENDING_PAYMENT' | 'RESERVED' | 'PICKED_UP' | 'CANCELLED' | 'NO_SHOW' | 'EXPIRED';
 export type PaymentMethod = 'AT_PICKUP' | 'ONLINE';
+export type PaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED';
 
 export type Reservation = {
   id: number;
   status: ReservationStatus;
   qrToken: string;
   paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
   offerId: number;
   storeName: string;
   address: string;

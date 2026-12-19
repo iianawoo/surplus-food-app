@@ -73,6 +73,8 @@ export const en: Dict = {
   showToSeller: 'Show this code to the seller',
   payAtPickup: 'pay at pickup',
   paidOnline: 'paid online',
+  paid: 'paid',
+  refunded: 'refunded',
   status: {
     PENDING_PAYMENT: 'Waiting payment', RESERVED: 'Active', PICKED_UP: 'Picked up',
     CANCELLED: 'Cancelled', NO_SHOW: 'Not collected', EXPIRED: 'Expired',

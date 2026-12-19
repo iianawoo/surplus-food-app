@@ -91,7 +91,7 @@ export default function OrdersScreen() {
                 <Line icon="clock-outline"
                       text={`${pickupWindow(item.pickupStart, item.pickupEnd, t)}${active ? ` · ${countdown(item.pickupStart, item.pickupEnd, t)}` : ''}`} />
                 <Line icon="map-marker" text={item.address} />
-                <Line icon="cash" text={item.paymentMethod === 'AT_PICKUP' ? t.payAtPickup : t.paidOnline} />
+                <Line icon="cash" text={paymentText(item, t)} />
                 {active && (
                   <View style={{ gap: 6, marginTop: 6 }}>
                     <Button title={t.showQr} icon="qrcode" onPress={() => setQrFor(item)} />
@@ -121,6 +121,12 @@ export default function OrdersScreen() {
       </Modal>
     </SafeAreaView>
   );
+}
+
+function paymentText(r: Reservation, t: ReturnType<typeof useT>['t']) {
+  if (r.paymentStatus === 'REFUNDED') return t.refunded;
+  if (r.paymentStatus === 'PAID') return r.paymentMethod === 'ONLINE' ? t.paidOnline : t.paid;
+  return t.payAtPickup;
 }
 
 function Line({ icon, text }: { icon: 'clock-outline' | 'map-marker' | 'cash'; text: string }) {
