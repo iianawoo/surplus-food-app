@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { errorMessage } from '@/api/client';
 import { offersApi, reservationsApi } from '@/api/endpoints';
 import { Offer, PaymentMethod } from '@/api/types';
 import { Button, Card, colors, ErrorText, Loading } from '@/components/ui';
 import { categoryInfo, discountPercent, distance, pickupWindow, som } from '@/lib/format';
+import { notify } from '@/lib/dialog';
 import { currentPosition } from '@/lib/location';
 
 export default function OfferScreen() {
@@ -33,9 +34,8 @@ export default function OfferScreen() {
     setError(null);
     try {
       await reservationsApi.reserve(offer.id, payment);
-      Alert.alert('Reserved! 🎉', `Show the QR code at ${offer.storeName} during pickup time.`, [
-        { text: 'See my order', onPress: () => router.replace('/(buyer)/reservations') },
-      ]);
+      notify('Reserved! 🎉', `Show the QR code at ${offer.storeName} during pickup time.`,
+        () => router.replace('/(buyer)/reservations'));
     } catch (e) {
       setError(errorMessage(e));
     } finally {

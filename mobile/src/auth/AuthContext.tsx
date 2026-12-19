@@ -1,6 +1,6 @@
-import * as SecureStore from 'expo-secure-store';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { api, setAuthToken } from '@/api/client';
+import { storage } from './storage';
 
 export type Role = 'BUYER' | 'SELLER' | 'ADMIN';
 
@@ -27,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    SecureStore.getItemAsync(STORAGE_KEY)
+    storage.get(STORAGE_KEY)
       .then((saved) => {
         if (saved) {
           const u: AuthUser = JSON.parse(saved);
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function save(u: AuthUser) {
     setAuthToken(u.token);
     setUser(u);
-    await SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(u));
+    await storage.set(STORAGE_KEY, JSON.stringify(u));
   }
 
   async function login(email: string, password: string) {
@@ -57,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function logout() {
     setAuthToken(null);
     setUser(null);
-    await SecureStore.deleteItemAsync(STORAGE_KEY);
+    await storage.remove(STORAGE_KEY);
   }
 
   return (

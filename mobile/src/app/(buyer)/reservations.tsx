@@ -1,12 +1,13 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, Modal, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Modal, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { errorMessage } from '@/api/client';
 import { reservationsApi } from '@/api/endpoints';
 import { Reservation } from '@/api/types';
 import { Badge, Button, Card, colors, EmptyState, ErrorText, Loading } from '@/components/ui';
+import { confirmAction, notify } from '@/lib/dialog';
 import { pickupWindow, som, STATUS_LABELS } from '@/lib/format';
 
 export default function OrdersScreen() {
@@ -35,21 +36,14 @@ export default function OrdersScreen() {
   );
 
   function cancel(r: Reservation) {
-    Alert.alert('Cancel order?', 'The box will go back to other buyers.', [
-      { text: 'Keep it', style: 'cancel' },
-      {
-        text: 'Cancel order',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await reservationsApi.cancel(r.id);
-            load();
-          } catch (e) {
-            Alert.alert('Cannot cancel', errorMessage(e));
-          }
-        },
-      },
-    ]);
+    confirmAction('Cancel order?', 'The box will go back to other buyers.', 'Cancel order', async () => {
+      try {
+        await reservationsApi.cancel(r.id);
+        load();
+      } catch (e) {
+        notify('Cannot cancel', errorMessage(e));
+      }
+    });
   }
 
   if (loading) return <Loading />;
