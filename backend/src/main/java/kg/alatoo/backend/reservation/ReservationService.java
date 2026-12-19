@@ -28,6 +28,9 @@ public class ReservationService {
     private String strategyName;
 
     public ReservationResponse reserve(Long offerId, Long buyerId, PaymentMethod method) {
+        if (reservationRepository.existsByOfferIdAndBuyerIdAndStatus(offerId, buyerId, ReservationStatus.RESERVED)) {
+            throw new AlreadyReservedException();
+        }
         Reservation r = strategies.get(strategyName).reserve(offerId, buyerId, method);
         return getOne(r.getId());
     }

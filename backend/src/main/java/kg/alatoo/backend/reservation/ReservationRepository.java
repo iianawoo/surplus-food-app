@@ -2,6 +2,7 @@ package kg.alatoo.backend.reservation;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,5 +14,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     long countByOfferIdAndStatus(Long offerId, ReservationStatus status);
 
-    List<Reservation> findByStatusAndOffer_PickupEndBefore(ReservationStatus status, java.time.Instant time);
+    boolean existsByOfferIdAndBuyerIdAndStatus(Long offerId, Long buyerId, ReservationStatus status);
+
+    List<Reservation> findByStatusAndOffer_PickupEndBefore(ReservationStatus status, Instant time);
 }

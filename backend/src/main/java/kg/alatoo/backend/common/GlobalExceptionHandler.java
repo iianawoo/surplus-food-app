@@ -55,4 +55,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> forbidden(Exception e) {
         return error(HttpStatus.FORBIDDEN, "FORBIDDEN", e.getMessage());
     }
+
+    @ExceptionHandler(kg.alatoo.backend.reservation.AlreadyReservedException.class)
+    public ResponseEntity<ApiError> alreadyReserved(RuntimeException e) {
+        return error(HttpStatus.CONFLICT, "ALREADY_RESERVED", e.getMessage());
+    }
+
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> dataIntegrity(Exception e) {
+        return error(HttpStatus.CONFLICT, "CONFLICT", "Request conflicts with existing data");
+    }
 }
