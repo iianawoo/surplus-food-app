@@ -1,25 +1,30 @@
-import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { reservationsApi } from '@/api/endpoints';
 import { useAuth } from '@/auth/AuthContext';
-import { Button, Card, colors } from './ui';
-
-const STEPS = {
-  BUYER: [
-    'Find a surprise box from a place nearby',
-    'Reserve it in the app',
-    'Come in the pickup time and show your QR code',
-  ],
-  SELLER: [
-    'Publish a box with the food left at the end of the day',
-    'Buyers reserve it in the app',
-    'Scan the buyer QR code when they come',
-  ],
-};
+import { LANGS, useT } from '@/i18n';
+import { som } from '@/lib/format';
+import { colors, gradients, radius } from '@/theme';
+import { Button, Card, Icon, IconName, Txt } from './ui';
 
 export function ProfileView() {
   const { user, logout } = useAuth();
+  const { t, lang, setLang } = useT();
   const seller = user?.role === 'SELLER';
+  const [stats, setStats] = useState({ boxes: 0, saved: 0 });
+
+  useFocusEffect(
+    useCallback(() => {
+      if (seller) return;
+      reservationsApi.my().then((list) => {
+        const done = list.filter((r) => r.status === 'PICKED_UP');
+        setStats({ boxes: done.length, saved: done.reduce((s, r) => s + (r.minValue - r.price), 0) });
+      }).catch(() => {});
+    }, [seller]),
+  );
 
   async function onLogout() {
     await logout();
@@ -27,35 +32,86 @@ export function ProfileView() {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{user?.name?.charAt(0).toUpperCase()}</Text>
-      </View>
-      <Text style={styles.name}>{user?.name}</Text>
-      <Text style={styles.muted}>{seller ? 'Seller account' : 'Buyer account'}</Text>
+    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ paddingBottom: 40 }}>
+      <LinearGradient colors={gradients.night} style={styles.header}>
+        <SafeAreaView edges={['top']} style={{ alignItems: 'center', gap: 8 }}>
+          <LinearGradient colors={gradients.sunset} style={styles.avatar}>
+            <Txt v="h1" color={colors.white}>{user?.name?.charAt(0).toUpperCase()}</Txt>
+          </LinearGradient>
+          <Txt v="h1" color={colors.white}>{user?.name}</Txt>
+          <Txt v="smallBold" color="rgba(255,255,255,0.7)">{seller ? t.sellerAccount : t.buyerAccount}</Txt>
+        </SafeAreaView>
+      </LinearGradient>
 
-      <Card style={{ marginTop: 28, gap: 10 }}>
-        <Text style={styles.cardTitle}>How it works</Text>
-        {(seller ? STEPS.SELLER : STEPS.BUYER).map((s, i) => (
-          <Text key={i} style={styles.muted}>{i + 1}. {s}</Text>
-        ))}
-      </Card>
+      <View style={{ padding: 20, gap: 16, marginTop: -36 }}>
+        {!seller && (
+          <Card style={{ gap: 14 }}>
+            <Txt v="caption" color={colors.muted}>{t.impact}</Txt>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Stat icon="basket" color={colors.primary} value={String(stats.boxes)} label={t.boxesSaved} />
+              <Stat icon="cash" color={colors.green} value={som(stats.saved, t)} label={t.moneySaved} />
+              <Stat icon="leaf" color={colors.green} value={`${stats.boxes} ${t.kg}`} label={t.foodSaved} />
+            </View>
+            <Txt v="small" color={colors.muted}>{t.approx}</Txt>
+          </Card>
+        )}
 
-      <View style={{ marginTop: 'auto', marginBottom: 24 }}>
-        <Button title="Log out" variant="danger" onPress={onLogout} />
+        <Card style={{ gap: 12 }}>
+          <View style={styles.rowTitle}>
+            <Icon name="translate" size={20} color={colors.primary} />
+            <Txt v="h3">{t.language}</Txt>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {LANGS.map((l) => (
+              <Pressable key={l.key} onPress={() => setLang(l.key)}
+                         style={[styles.lang, lang === l.key && styles.langActive]}>
+                <Txt v="smallBold" color={lang === l.key ? colors.white : colors.ink}>{l.label}</Txt>
+              </Pressable>
+            ))}
+          </View>
+        </Card>
+
+        <Card style={{ gap: 12 }}>
+          <View style={styles.rowTitle}>
+            <Icon name="lightbulb-on-outline" size={20} color={colors.primary} />
+            <Txt v="h3">{t.howItWorks}</Txt>
+          </View>
+          {(seller ? t.sellerSteps : t.buyerSteps).map((s, i) => (
+            <View key={i} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              <View style={styles.num}><Txt v="smallBold" color={colors.primary}>{i + 1}</Txt></View>
+              <Txt style={{ flex: 1 }}>{s}</Txt>
+            </View>
+          ))}
+        </Card>
+
+        <Button title={t.logout} variant="danger" icon="logout" onPress={onLogout} />
       </View>
-    </SafeAreaView>
+    </ScrollView>
+  );
+}
+
+function Stat({ icon, color, value, label }: { icon: IconName; color: string; value: string; label: string }) {
+  return (
+    <View style={styles.stat}>
+      <Icon name={icon} size={22} color={color} />
+      <Txt v="h3">{value}</Txt>
+      <Txt v="small" color={colors.muted} style={{ textAlign: 'center' }}>{label}</Txt>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, padding: 24, backgroundColor: colors.background },
-  avatar: {
-    width: 72, height: 72, borderRadius: 36, backgroundColor: colors.primary,
-    alignItems: 'center', justifyContent: 'center', marginTop: 16,
+  header: { paddingTop: 16, paddingBottom: 56, borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl },
+  avatar: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  rowTitle: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  stat: { flex: 1, alignItems: 'center', gap: 4, backgroundColor: colors.background, borderRadius: radius.md, padding: 12 },
+  lang: {
+    flex: 1, alignItems: 'center', paddingVertical: 11, borderRadius: radius.pill,
+    borderWidth: 1.5, borderColor: colors.border,
   },
-  avatarText: { color: colors.white, fontSize: 30, fontWeight: '800' },
-  name: { fontSize: 24, fontWeight: '800', color: colors.text, marginTop: 14 },
-  muted: { fontSize: 15, color: colors.muted, marginTop: 2 },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+  langActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  num: {
+    width: 30, height: 30, borderRadius: 15, backgroundColor: colors.primarySoft,
+    alignItems: 'center', justifyContent: 'center',
+  },
 });
