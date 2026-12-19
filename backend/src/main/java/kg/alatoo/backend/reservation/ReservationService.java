@@ -3,6 +3,7 @@ package kg.alatoo.backend.reservation;
 import kg.alatoo.backend.common.NotFoundException;
 import kg.alatoo.backend.offer.Offer;
 import kg.alatoo.backend.offer.OfferRepository;
+import kg.alatoo.backend.payment.PaymentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
@@ -23,6 +24,7 @@ public class ReservationService {
     private final Map<String, ReservationStrategy> strategies;
     private final ReservationRepository reservationRepository;
     private final OfferRepository offerRepository;
+    private final PaymentService paymentService;
 
     @Value("${app.reservation.strategy:pessimistic}")
     private String strategyName;
@@ -31,7 +33,10 @@ public class ReservationService {
         if (reservationRepository.existsByOfferIdAndBuyerIdAndStatus(offerId, buyerId, ReservationStatus.RESERVED)) {
             throw new AlreadyReservedException();
         }
+        paymentService.checkAllowed(buyerId, method);
+
         Reservation r = strategies.get(strategyName).reserve(offerId, buyerId, method);
+        paymentService.onReserve(r.getId());
         return getOne(r.getId());
     }
 
@@ -64,6 +69,7 @@ public class ReservationService {
         Offer offer = offerRepository.findByIdForUpdate(r.getOffer().getId()).orElseThrow();
         offer.setQuantityLeft(offer.getQuantityLeft() + 1);
         r.setStatus(ReservationStatus.CANCELLED);
+        paymentService.onCancel(r);
         return ReservationResponse.from(r);
     }
 }

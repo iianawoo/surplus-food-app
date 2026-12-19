@@ -1,6 +1,7 @@
 package kg.alatoo.backend.pickup;
 
 import kg.alatoo.backend.common.NotFoundException;
+import kg.alatoo.backend.payment.PaymentService;
 import kg.alatoo.backend.reservation.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -14,6 +15,7 @@ import java.time.Instant;
 public class PickupService {
 
     private final ReservationRepository reservationRepository;
+    private final PaymentService paymentService;
 
     @Transactional
     public ReservationResponse confirm(String qrToken, Long sellerId) {
@@ -32,6 +34,7 @@ public class PickupService {
         }
         r.setStatus(ReservationStatus.PICKED_UP);
         r.setPickedUpAt(now);
+        paymentService.onPickup(r);
         return ReservationResponse.from(r);
     }
 }
