@@ -13,6 +13,7 @@ public record OfferRequest(
         @NotNull @Positive BigDecimal price,
         @NotNull @Min(1) @Max(50) Integer quantity,
         @NotNull Instant pickupStart,
-        @NotNull Instant pickupEnd
+        @NotNull Instant pickupEnd,
+        @Size(max = 3_000_000) String photo
 ) {
 }

@@ -38,6 +38,10 @@ public class Offer {
     @Enumerated(EnumType.STRING)
     private OfferStatus status = OfferStatus.ACTIVE;
 
+    // data url (data:image/jpeg;base64,...), small photos only
+    @Column(columnDefinition = "text")
+    private String photo;
+
     @Version
     private Integer version;
 }

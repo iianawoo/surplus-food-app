@@ -3,10 +3,14 @@ package kg.alatoo.backend.offer;
 import jakarta.validation.Valid;
 import kg.alatoo.backend.auth.AuthUser;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
 import java.util.List;
 
 @RestController
@@ -32,6 +36,15 @@ public class OfferController {
     @PreAuthorize("hasRole('SELLER')")
     public List<OfferResponse> my(@AuthenticationPrincipal AuthUser user) {
         return offerService.myOffers(user.id());
+    }
+
+    @GetMapping("/{id}/photo")
+    public ResponseEntity<byte[]> photo(@PathVariable Long id) {
+        var p = offerService.photo(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(p.contentType()))
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(1)))
+                .body(p.bytes());
     }
 
     @GetMapping("/{id}")
