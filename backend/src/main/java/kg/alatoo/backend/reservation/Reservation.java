@@ -2,6 +2,7 @@ package kg.alatoo.backend.reservation;
 
 import jakarta.persistence.*;
 import kg.alatoo.backend.offer.Offer;
+import kg.alatoo.backend.payment.PaymentStatus;
 import kg.alatoo.backend.user.User;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -37,6 +38,10 @@ public class Reservation {
     @Enumerated(EnumType.STRING)
     private PaymentMethod paymentMethod;
 
+    @Enumerated(EnumType.STRING)
+    private PaymentStatus paymentStatus = PaymentStatus.UNPAID;
+
+    private Instant paidAt;
     private Instant createdAt = Instant.now();
     private Instant pickedUpAt;
 

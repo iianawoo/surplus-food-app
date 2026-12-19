@@ -1,0 +1,2 @@
+ALTER TABLE reservations ADD COLUMN payment_status VARCHAR(20) NOT NULL DEFAULT 'UNPAID';
+ALTER TABLE reservations ADD COLUMN paid_at TIMESTAMPTZ;

@@ -17,4 +17,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     boolean existsByOfferIdAndBuyerIdAndStatus(Long offerId, Long buyerId, ReservationStatus status);
 
     List<Reservation> findByStatusAndOffer_PickupEndBefore(ReservationStatus status, Instant time);
+
+    long countByBuyerIdAndStatusAndCreatedAtAfter(Long buyerId, ReservationStatus status, Instant after);
 }
